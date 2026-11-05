@@ -1,7 +1,5 @@
 @echo off
 setlocal
-
-rem This script must sit in the project root directory.
 cd /d "%~dp0"
 
 set "PYTHONIOENCODING=utf-8"
@@ -32,8 +30,8 @@ if not exist "main.py" (
 )
 
 echo.
-echo æ­£åœ¨å¯åŠ¨ã€Œ18 ç±»ä¸­è¯æè¯†åˆ«ç³»ç»Ÿã€...
-echo è§£é‡Šå™¨: %PY%
+echo ÕıÔÚÆô¶¯¡°18 ÀàÖĞÒ©²ÄÊ¶±ğÏµÍ³¡±...
+echo ½âÊÍÆ÷: %PY%
 echo.
 
 "%PY%" main.py
@@ -41,8 +39,8 @@ set "EXIT_CODE=%errorlevel%"
 
 if not "%EXIT_CODE%"=="0" (
     echo.
-    echo Exit code: %EXIT_CODE%
-    echo If the window closes too fast, please send a screenshot of the error above.
+    echo ³ÌĞòÍË³öÂë: %EXIT_CODE%
+    echo Èô´°¿ÚÒ»ÉÁ¶ø¹ı£¬Çë°ÑÉÏ·½´íÎó½ØÍ¼·¢ÎÒ¡£
     echo.
     pause
 )
