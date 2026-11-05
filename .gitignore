@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+
+# Virtual environment
+.venv/
+.venv_cuda/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# 模型权重（过大，不提交；正式权重在 artifacts/full_training/best_model.pth）
+*.pt
+*.pth
+
+# 数据与产物（本地保留，不入库）
+artifacts/
+datasets/
+data/
+
+# 开发过程临时脚本（scripts/_* 为报告/PPT 制作时的探针与校验脚本，不入库）
+scripts/_*/
+scripts/_*.py
+scripts/_*.txt
+
+# 压缩包
+*.zip
+*.rar
+*.7z
+
+# Jupyter
+.ipynb_checkpoints/

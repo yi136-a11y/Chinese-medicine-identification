@@ -1,0 +1,39 @@
+# 应用配置文件
+app:
+  name: "18 类中药材识别系统"
+  version: "3.0.0"
+  author: "AI Assistant"
+  
+gui:
+  window:
+    title: "🌿 18 类中药材识别系统"
+    width: 1200
+    height: 800
+    min_width: 800
+    min_height: 600
+  
+  theme:
+    primary_color: "#3498db"
+    secondary_color: "#2980b9"
+    success_color: "#27ae60"
+    warning_color: "#f39c12"
+    error_color: "#e74c3c"
+    
+  supported_formats:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".bmp"
+    - ".tiff"
+
+logging:
+  level: "INFO"
+  format: "[%(asctime)s] %(levelname)s - %(name)s - %(message)s"
+  file: "logs/app.log"
+  max_size: "10MB"
+  backup_count: 5
+
+performance:
+  prediction_timeout: 30  # 预测超时时间（秒）
+  max_image_size: "10MB"  # 最大图片大小
+  thread_pool_size: 4     # 线程池大小

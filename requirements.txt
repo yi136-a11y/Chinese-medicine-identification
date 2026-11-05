@@ -1,0 +1,26 @@
+# 依赖清单（参考，勿直接 pip install 覆盖现有 CUDA 环境）
+#
+# 本机实际环境（2026-10-28 核实）：
+#   Python      3.14.6
+#   torch       2.14.0+cu126     （手工解压安装，见 AGENTS.md 第 8 节）
+#   torchvision 0.29.1+cu126
+#   numpy       2.4.6 / pandas 3.0.3
+#   PySide6     6.11.0 / streamlit
+#
+# 官方 pytorch 源在本机不可达，重建 CUDA 环境请使用 artifacts/_deps/ 下的
+# parallel_download.py + install_wheel_zip.py（阿里云镜像）。
+
+torch==2.14.0+cu126
+torchvision==0.29.1+cu126
+numpy>=2.4
+pandas>=3.0
+scikit-learn>=1.9
+matplotlib>=3.11
+seaborn>=0.13
+Pillow>=12.3
+PyYAML>=6.0
+PySide6>=6.11
+streamlit>=1.50
+python-docx>=1.2
+python-pptx>=1.0
+openpyxl>=3.1

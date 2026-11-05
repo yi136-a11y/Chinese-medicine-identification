@@ -1,0 +1,79 @@
+﻿# 模型配置文件
+#
+# 本阶段只启用正式的 ResNet50（18 类中药材）。
+# 其余模型（vgg16 / vgg19 / efficientnet_b3 / yolov11）权重文件不存在，
+# 且 timm / ultralytics 未安装，会触发联网下载，因此统一关闭：
+#   - enabled: false  → ModelFactory/预测器跳过
+#   - 同时在 main_window 中只预加载 is_active 的模型
+#
+# 注意：classes / classes_zh 的顺序必须与
+#   artifacts/full_training/class_mapping.json
+# 以及 checkpoint 内嵌的 config.class_mapping 完全一致，否则拒绝加载。
+
+models:
+  resnet50:
+    name: "ResNet50"
+    description: "ResNet50 · 18 类中药材 · 正式训练模型（测试集 Acc 94.84%）"
+    model_file: "artifacts/full_training/best_model.pth"
+    class_mapping_file: "artifacts/full_training/class_mapping.json"
+    model_version_file: null
+    input_size: [224, 224]
+    classes:
+      ["九层塔", "人参", "冬虫夏草", "干枸杞", "当归", "无花果", "柿蒂", "槐花",
+       "灵芝", "罗汉果", "艾叶", "芦荟", "苍耳子", "车前草", "金钱草", "金银花",
+       "陈皮", "黄芪"]
+    classes_zh:
+      ["九层塔", "人参", "冬虫夏草", "干枸杞", "当归", "无花果", "柿蒂", "槐花",
+       "灵芝", "罗汉果", "艾叶", "芦荟", "苍耳子", "车前草", "金钱草", "金银花",
+       "陈皮", "黄芪"]
+    model_type: "classification"
+    architecture: "resnet50"
+    enabled: true
+    is_active: true          # 唯一启用的正式模型
+
+  vgg16:
+    name: "VGG16"
+    description: "VGG16卷积神经网络（本阶段未启用，权重缺失）"
+    model_file: "models/vgg16/best_model.pth"
+    input_size: [224, 224]
+    classes: []
+    classes_zh: []
+    model_type: "classification"
+    architecture: "vgg16"
+    enabled: false
+
+  vgg19:
+    name: "VGG19"
+    description: "VGG19卷积神经网络（本阶段未启用，权重缺失）"
+    model_file: "models/vgg19/best.pt"
+    input_size: [224, 224]
+    classes: []
+    classes_zh: []
+    model_type: "classification"
+    architecture: "vgg19"
+    enabled: false
+
+  efficientnet_b3:
+    name: "EfficientNet-B3"
+    description: "EfficientNet-B3（本阶段未启用，timm 未安装）"
+    model_file: "models/efficientnet_b3/best.pt"
+    input_size: [300, 300]
+    classes: []
+    classes_zh: []
+    model_type: "classification"
+    architecture: "efficientnet_b3"
+    enabled: false
+
+  yolov11:
+    name: "YOLOv11"
+    description: "YOLOv11 分类模型（本阶段未启用，避免自动下载权重）"
+    model_file: "models/yolov11/best_model.pt"
+    input_size: [224, 224]
+    classes: []
+    classes_zh: []
+    model_type: "classification"
+    architecture: "yolov11-cls"
+    enabled: false
+
+# 默认模型
+default_model: "resnet50"
