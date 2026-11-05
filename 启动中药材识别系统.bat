@@ -32,8 +32,8 @@ if not exist "main.py" (
 )
 
 echo.
-echo Starting "18-class Chinese herbal medicine recognition system"...
-echo Interpreter: %PY%
+echo 正在启动「18 类中药材识别系统」...
+echo 解释器: %PY%
 echo.
 
 "%PY%" main.py

@@ -1,9 +1,6 @@
 # 中药材图像识别系统（18 类）
 
-基于 **ResNet50 迁移学习** 的中药材图像分类系统，支持 **18 类** 中药材的图片上传、实时预测与历史查询。提供两套界面：
-
-- **桌面版**：`main.py`（PySide6）
-- **Web 版**：`app_streamlit.py`（Streamlit，浏览器访问）
+基于 **ResNet50 迁移学习** 的中药材图像分类系统，支持 **18 类** 中药材的图片上传、实时预测与历史查询，桌面版 GUI 基于 PySide6。
 
 > 机器学习期末课程答辩 · 项目二「中药材图像分类」 · 软工2023级
 
@@ -28,7 +25,7 @@
 ```
 chinese_herbal_medicine_identification/
 ├── main.py                     # 桌面版入口（PySide6）
-├── app_streamlit.py            # Web 版入口（Streamlit）
+├── 启动中药材识别系统.bat       # 双击即可启动
 ├── config/
 │   ├── models_config.yaml      # 模型与 18 类配置（类别映射的唯一权威来源）
 │   └── app_config.yaml         # 界面与日志配置
@@ -44,7 +41,8 @@ chinese_herbal_medicine_identification/
 │   ├── evaluate_full_model.py  # 任务③正式评估（混淆矩阵 / 逐类指标 / 易混淆对）
 │   ├── compare_models.py       # 任务③多模型对比实验（ResNet18 vs ResNet50）
 │   ├── make_report_figures.py  # 报告配图
-│   └── make_loss_curve_comparison.py
+│   ├── make_loss_curve_comparison.py
+│   └── build_summary_report.py # 总结报告生成器（依赖 _report_content.py）
 ├── requirements.txt
 └── artifacts/                  # 全部产物（数据清单 / 权重 / 评估 / 截图）
 ```
@@ -64,21 +62,17 @@ chinese_herbal_medicine_identification/
 > ⚠️ 请勿直接执行 `pip install -r requirements.txt` 覆盖现有 CUDA 环境。
 > `requirements.txt` 仅作为依赖清单参考；重建环境见 `AGENTS.md` 第 8 节。
 
-### 启动桌面版
+### 启动（二选一）
 
-```powershell
-cd "D:\desktop\Chinese Medicine\chinese_herbal_medicine_identification"
-python main.py
-```
+1. **双击** `启动中药材识别系统.bat`
+2. **PyCharm**：打开项目根目录，以项目根为工作目录直接运行 `main.py`
 
-### 启动 Web 版
+### 使用
 
-```powershell
-cd "D:\desktop\Chinese Medicine\chinese_herbal_medicine_identification"
-streamlit run app_streamlit.py
-```
-
-浏览器自动打开，支持上传图片 → 实时预测（Top-3 + 全 18 类概率）→ 历史查询。
+- **选择图片**：点击「选择图片」按钮，或**直接把图片拖入窗口**
+- 支持格式：JPG / PNG / BMP / TIFF
+- 点击「开始预测」→ 右侧显示类别、置信度与 Top-3 概率
+- 「历史查询」面板支持按类别/关键词检索与详情回看
 
 ---
 
@@ -89,7 +83,7 @@ streamlit run app_streamlit.py
 | ① 数据治理（尺寸标准化、数据增强） | `scripts/prepare_dataset.py`、`scripts/near_duplicate.py`、`artifacts/data_audit/` |
 | ② 构建深度学习分类模型 | `src/models/resnet50/model.py`（ResNet50 + 迁移学习） |
 | ③ 训练、调优、评估 + 混淆矩阵 | `scripts/train_full_manifest.py`、`scripts/evaluate_full_model.py`、`scripts/compare_models.py` |
-| ④ 可视化系统（上传/实时预测/结果查询） | `main.py` + `src/gui/`；`app_streamlit.py` |
+| ④ 可视化系统（上传/实时预测/结果查询） | `main.py` + `src/gui/` |
 | ⑤ 完整分析报告 | `artifacts/course_design/课程设计总结报告_中药材图像分类.docx` |
 
 ---
@@ -121,7 +115,7 @@ streamlit run app_streamlit.py
 
 ## 技术栈
 
-PyTorch · torchvision · PySide6 · Streamlit · SQLite · scikit-learn · Matplotlib / Seaborn
+PyTorch · torchvision · PySide6 · SQLite · scikit-learn · Matplotlib / Seaborn
 
 ## License
 

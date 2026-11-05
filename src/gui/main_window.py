@@ -173,6 +173,7 @@ class MainWindow(QMainWindow):
                         window_config.get('width', 1200), 
                         window_config.get('height', 800))
         self.setMinimumSize(800, 600)
+        self.setAcceptDrops(True)
         
         # 应用样式
         self._apply_styles()
@@ -331,7 +332,7 @@ class MainWindow(QMainWindow):
         self.image_label.setMinimumSize(400, 400)
         self.image_label.setScaledContents(True)
         self.image_label.setAlignment(Qt.AlignCenter)
-        self.image_label.setText("点击下方按钮选择图片\n\n支持格式: JPG, PNG, BMP")
+        self.image_label.setText("点击下方按钮选择图片\n\n或直接将图片拖入窗口\n\n支持格式: JPG, PNG, BMP, TIFF")
         
         image_layout.addWidget(self.image_label)
         
@@ -700,6 +701,49 @@ class MainWindow(QMainWindow):
             self.predict_button.setEnabled(False)
             self.logger.error(f"模型切换失败: {str(e)}", exc_info=True)
     
+    def _supported_extensions(self):
+        """返回当前配置支持的图片扩展名（小写）"""
+        return [fmt.lower() for fmt in self.app_config.get('gui', {}).get(
+            'supported_formats', ['.jpg', '.jpeg', '.png', '.bmp', '.tiff'])]
+
+    def _handle_image_selected(self, file_path: str):
+        """统一的选图后处理：显示图片、启用预测、清空旧结果"""
+        self.current_image_path = file_path
+        self.display_image(file_path)
+
+        current_model_name = self.model_combo.currentData()
+        if (current_model_name and self.predictor.models.get(current_model_name)
+                and self.predictor.models[current_model_name].is_loaded):
+            self.predict_button.setEnabled(True)
+            self.bottom_status_label.setText(f"📷 已选择图片: {os.path.basename(file_path)}")
+        else:
+            self.bottom_status_label.setText(f"📷 已选择图片: {os.path.basename(file_path)}（模型加载中）")
+
+        self.result_text.setPlainText("等待预测结果...")
+
+    def dragEnterEvent(self, event):
+        """拖入图片文件时接受拖放"""
+        if event.mimeData().hasUrls():
+            event.acceptProposedAction()
+        else:
+            super().dragEnterEvent(event)
+
+    def dropEvent(self, event):
+        """拖放图片文件到窗口后加载显示"""
+        urls = event.mimeData().urls()
+        if not urls:
+            return
+        file_path = urls[0].toLocalFile()
+        if not file_path or os.path.isdir(file_path):
+            self.bottom_status_label.setText("⚠️ 拖入的不是图片文件")
+            return
+        ext = os.path.splitext(file_path)[1].lower()
+        if ext not in self._supported_extensions():
+            self.bottom_status_label.setText(f"⚠️ 不支持的图片格式: {ext or '(无扩展名)'}")
+            return
+        self.logger.info(f"拖放选择图片文件: {file_path}")
+        self._handle_image_selected(file_path)
+
     def select_image(self):
         """选择图片文件"""
         self.logger.info("选择图片文件")
@@ -716,17 +760,7 @@ class MainWindow(QMainWindow):
         
         if file_path:
             self.logger.info(f"选择了图片文件: {file_path}")
-            self.current_image_path = file_path
-            self.display_image(file_path)
-            
-            # 启用预测按钮（如果模型已加载）
-            current_model_name = self.model_combo.currentData()
-            if current_model_name and self.predictor.models.get(current_model_name) and self.predictor.models[current_model_name].is_loaded:
-                self.predict_button.setEnabled(True)
-                self.bottom_status_label.setText(f"📷 已选择图片: {os.path.basename(file_path)}")
-            
-            # 清空之前的结果
-            self.result_text.setPlainText("等待预测结果...")
+            self._handle_image_selected(file_path)
     
     def display_image(self, image_path: str):
         """显示选择的图片"""
