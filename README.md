@@ -90,7 +90,8 @@ chinese_herbal_medicine_identification/
 
 ## 数据与模型
 
-- 原始数据集（只读）：`D:\desktop\Chinese Medicine\` 下 18 个中文类别文件夹
+- 原始数据集：`D:\desktop\Chinese Medicine\数据集\` 下 18 个中文类别文件夹（5,366 张，316 MB）
+  - 数据集不随本仓库提供，请自行准备并放在项目同级 `数据集/` 目录，18 类各一个子文件夹
 - 划分清单：`artifacts/data_audit/split_manifest.json`
 - 划分指纹：`ff242b803bf6bf3b1f602943137bac095d1661413aff8595deec5fb6e952a682`
 - 正式权重：`artifacts/full_training/best_model.pth`（283 MB）
