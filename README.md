@@ -71,13 +71,17 @@ pip install -r requirements.txt
 
 ### 方式 A：下载现成权重直接推理
 
-正式权重 `best_model.pth`（约 283MB）不放进 git 仓库，通过 **GitHub Releases** 分发。在仓库根目录运行：
+模型权重通过 **GitHub Releases**（tag `v1.0.0`）分发，不放进 git 仓库。Release 中提供的是**精简推理包**（已去除推理用不到的优化器状态，模型权重参数与训练最佳 checkpoint 逐元素完全相同），并拆分为 5 个不超过 20MB 的分片文件以避开上传大小限制。
+
+在仓库根目录运行下载脚本即可自动完成「下载 5 个分片 → 哈希校验 → 合并解压 → 最终权重 SHA-256 校验」：
 
 ```bash
 python scripts/download_weights.py
+# 如果直连 GitHub 下载较慢，可加代理参数：
+# python scripts/download_weights.py --proxy http://127.0.0.1:7897
 ```
 
-该脚本会下载 Release 中的 `best_model.zip`，自动解压出 `best_model.pth` 与类别映射到 `artifacts/full_training/` 并核对 SHA-256。下载完成后任选一种方式启动：
+完成后，`best_model.pth` 与 `class_mapping.json` 会就位到 `artifacts/full_training/`。接着任选一种方式启动：
 
 - **启动 Web 服务 / 浏览器体验页**（推荐）：
   ```bash

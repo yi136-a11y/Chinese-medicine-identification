@@ -6,7 +6,8 @@
 - **架构**：ResNet50（ImageNet IMAGENET1K_V1 预训练主干）+ Dropout(0.5) → Linear(2048,512) → ReLU → Dropout(0.3) → Linear(512,18)
 - **运行环境**：Python 3.14.6 · PyTorch 2.14.0+cu126 · NVIDIA GeForce RTX 4060 Laptop GPU
 - **预训练权重**：`resnet50-0676ba61.pth`（官方 SHA-256 校验）
-- **权重文件**：`best_model.pth`（SHA-256 `4e66042a0ebd688b4eec1454861cb75b5fbfdd40db5f0ce313750f3bc9e757e4`），可通过 GitHub Releases 下载
+- **权重文件**：`best_model.pth`（训练完整 checkpoint SHA-256 `4e66042a0ebd688b4eec1454861cb75b5fbfdd40db5f0ce313750f3bc9e757e4`）
+- **Release 分发包说明**：GitHub Releases 提供去除优化器状态的精简推理包（模型参数与上述 checkpoint 完全一致），按 <20MB 分片打包分发
 
 ## 2. 数据治理与划分
 
