@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-从 GitHub Releases 下载正式模型权重（自动合并 <20MB 分片、解压并校验 SHA-256）。
+从 GitHub Releases 下载正式模型权重（自动合并 5 个 <20MB zip 分片并校验 SHA-256）。
 
 Release 附件（tag: v1.0.0）需包含：
-    best_model_part1.bin ... best_model_part5.bin
+    best_model_part1.zip ... best_model_part5.zip
     class_mapping.json
 
 用法：
@@ -26,8 +26,9 @@ DEFAULT_BASE_URL = (
     "/releases/download/v1.0.0"
 )
 
-PART_NAMES = ['best_model_part1.bin', 'best_model_part2.bin', 'best_model_part3.bin', 'best_model_part4.bin', 'best_model_part5.bin']
-PART_SHA256S = ['2ef89e5ebc9914e3cf08c1f19194cd4737d79595766182db592df6f47380965b', '07b6985a17368f40a92ffeeb9a2f6fb7fed32fe4ea0354307deb157a4f8940d4', 'c266bd397d2b6c94d10aa922da9df54f4085c0bfd64be7d1de669f3059d41b81', 'd9450abac9820294dc83a85b015bfcf243f60ebc71a02295ee2adcdf87e1d81c', 'b9bed39ef4b6d7612ad41f96f8d8f74eaacac512c0179e3e1244d130c44de968']
+CONTAINER_NAMES = ['best_model_part1.zip', 'best_model_part2.zip', 'best_model_part3.zip', 'best_model_part4.zip', 'best_model_part5.zip']
+CONTAINER_SHA256S = ['441073f688f00532c5bf48e93c54fe38155a8b7b44a06e89f547c42cae427566', '3e56a56a954a353e8bd5d36f406324d7eed7525a79e2aaf611f1ba8ef3474fb5', '64fd52af8ef1cb7ac5b6120286993f0e4a203149ca337099d9bb8fb83a4d0572', '397ee36180c81259390ec8cfe34daa7999ed2b0407b9e154e7dde3eaeeef805b', '4f19cde2938eeb79b38cc68303f603a82b1a468e648e005d08d3f0b9bca47818']
+INNER_NAMES = ['best_model_part1.bin', 'best_model_part2.bin', 'best_model_part3.bin', 'best_model_part4.bin', 'best_model_part5.bin']
 ZIP_SHA256 = "0243bcf7ac7d6acc304fc1555349747e6014de09743f4911b69c1c2eb9b5afcf"
 PTH_SHA256 = "d663ec557602116cee340ec23dba545e61ae5d3bcc9c66c6997bc72d8aa18bc1"
 
@@ -80,21 +81,18 @@ def main() -> int:
     base = args.base_url.rstrip("/")
     try:
         _download(opener, f"{base}/class_mapping.json", mapping)
-        part_paths = []
-        for name, expected_sha in zip(PART_NAMES, PART_SHA256S):
-            p = os.path.join(tmp_dir, name)
-            _download(opener, f"{base}/{name}", p)
-            got_sha = sha256_of(p)
-            if got_sha != expected_sha.lower():
-                raise SystemExit(f"[FATAL] 分片 {name} SHA-256 不匹配：期望 {expected_sha}，实际 {got_sha}")
-            part_paths.append(p)
-        print("[OK] 所有分片哈希校验通过，开始合并...", flush=True)
-
         zip_path = os.path.join(tmp_dir, "best_model.zip")
-        with open(zip_path, "wb") as out:
-            for p in part_paths:
-                with open(p, "rb") as f:
-                    shutil.copyfileobj(f, out, length=1 << 20)
+        with open(zip_path, "wb") as merged:
+            for zname, expected_sha, inner_name in zip(CONTAINER_NAMES, CONTAINER_SHA256S, INNER_NAMES):
+                zp = os.path.join(tmp_dir, zname)
+                _download(opener, f"{base}/{zname}", zp)
+                got_sha = sha256_of(zp)
+                if got_sha != expected_sha.lower():
+                    raise SystemExit(f"[FATAL] 分片 {zname} SHA-256 不匹配：期望 {expected_sha}，实际 {got_sha}")
+                with zipfile.ZipFile(zp, "r") as zf:
+                    merged.write(zf.read(inner_name))
+        print("[OK] 所有 zip 分片校验通过，开始合并...", flush=True)
+
         if sha256_of(zip_path) != ZIP_SHA256.lower():
             raise SystemExit("[FATAL] 合并后的 zip 压缩包 SHA-256 不匹配")
 
