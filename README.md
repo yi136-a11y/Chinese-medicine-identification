@@ -1,123 +1,210 @@
-# 中药材图像识别系统（18 类）
+# 中药材图像识别系统（18 类 · ResNet50 迁移学习）
 
-基于 **ResNet50 迁移学习** 的中药材图像分类系统，支持 **18 类** 中药材的图片上传、实时预测与历史查询，桌面版 GUI 基于 PySide6。
+基于 **PyTorch + ResNet50 迁移学习** 的中药材图像分类项目，支持 **18 类常见中药材**识别，同时提供 **PySide6 桌面 GUI** 与 **FastAPI Web / HTTP 推理服务** 两种使用形态。
 
-> 机器学习期末课程答辩 · 项目二「中药材图像分类」 · 软工2023级
-
----
-
-## 核心结果（固定测试集 1,066 张，仅评估一次）
-
-| 指标 | 数值 |
-|------|------|
-| 测试集准确率 | **94.84%** |
-| Macro F1 | **94.69%** |
-| 类别数 | 18 类 |
-| 有效样本 | 5,313 张（train 3,820 / val 427 / test 1,066） |
-| 误分类 | 55 张 |
-
-模型对比实验（同口径，仅训分类头 3 epoch）：ResNet18 80.19% / F1 80.24% → ResNet50 **87.04%** / F1 **87.00%**（+6.85pp / +6.75pp）。
+项目覆盖数据治理与防泄漏划分、两阶段微调训练与评估、标签一致性校验、桌面应用与 Web 服务化部署的完整流程。
 
 ---
 
-## 目录结构
+## 核心指标（固定测试集 1,066 张，仅最终评估一次）
 
-```
-chinese_herbal_medicine_identification/
-├── main.py                     # 桌面版入口（PySide6）
-├── 启动中药材识别系统.bat       # 双击即可启动
-├── config/
-│   ├── models_config.yaml      # 模型与 18 类配置（类别映射的唯一权威来源）
-│   └── app_config.yaml         # 界面与日志配置
-├── src/
-│   ├── core/                   # base_model / model_factory / predictor / history_store
-│   ├── data/                   # dataset / loader / transforms / manifest_dataset
-│   ├── models/resnet50/        # 正式模型（三重一致性校验）与训练器
-│   └── gui/                    # PySide6 主窗口 + 历史查询面板
-├── scripts/
-│   ├── prepare_dataset.py      # 任务①数据治理与固定划分
-│   ├── near_duplicate.py       # 近似重复检测（dHash）
-│   ├── train_full_manifest.py  # 任务②③正式训练（两阶段微调）
-│   ├── evaluate_full_model.py  # 任务③正式评估（混淆矩阵 / 逐类指标 / 易混淆对）
-│   ├── compare_models.py       # 任务③多模型对比实验（ResNet18 vs ResNet50）
-│   ├── make_report_figures.py  # 报告配图
-│   ├── make_loss_curve_comparison.py
-│   └── build_summary_report.py # 总结报告生成器（依赖 _report_content.py）
-├── requirements.txt
-└── artifacts/                  # 全部产物（数据清单 / 权重 / 评估 / 截图）
-```
+| 指标 | 本次可复现重训结果 |
+|---|---|
+| **测试集准确率（Overall Accuracy）** | **94.47%**（94.4653%） |
+| **Macro F1** | **94.14%** |
+| Macro Precision / Recall | 94.27% / 94.39% |
+| Weighted F1 | 94.49% |
+| 最佳验证集准确率 | 95.08%（Epoch 17，阶段 B） |
+| 有效样本数 | 5,313 张（train 3,820 / val 427 / test 1,066） |
+| 训练耗时 / 显存峰值 | 12.0 分钟（20 个 epoch，batch=32）/ 约 1,035 MB（RTX 4060 Laptop 8GB） |
 
-> 权重与数据集不随 git 提交：`artifacts/` 与 `datasets/` 均在 `.gitignore` 中。
+完整逐类 Precision/Recall/F1 与易混淆对统计见 [`MODEL_CARD.md`](./MODEL_CARD.md) 与 [`docs/metrics/`](./docs/metrics)。
+
+## 界面预览
+
+**Web 版（FastAPI 内置上传页面 + REST API）**：
+
+![Web 演示页面](docs/images/web_demo.png)
+
+<details>
+<summary>查看桌面版 PySide6 GUI 截图</summary>
+
+![桌面 GUI](docs/images/gui_demo.png)
+
+</details>
+
+---
+
+## 项目亮点
+
+1. **严格的数据治理与防泄漏划分**
+   - 扫描原始 5,366 张图片，用 Pillow 完整解码校验坏图；**68.5%（3,641 张）图片的扩展名与真实编码不符**（如 `.png` 后缀实为 JPEG），统一按二进制内容解码，避免按扩展名过滤漏掉样本。
+   - **SHA-256 精确去重**：识别 53 个重复组并只保留代表样本进入划分；跨类别标签冲突检查（本数据集为 0 组）。
+   - **近似重复簇防泄漏**：dHash 感知哈希（汉明距离 ≤ 6）聚出 309 个近似重复簇，以“簇”为最小分配单位（**同簇必在同一集合**），防止高度相似图片同时出现在训练集和测试集导致指标虚高。
+   - **可复现清单**：seed=42 分层划分，只生成清单不移动原图；按 `(relative_path, split)` 计算的划分指纹固定为：
+     `ff242b803bf6bf3b1f602943137bac095d1661413aff8595deec5fb6e952a682`。
+2. **两阶段迁移学习 + 类别权重**
+   - 分类头：`Dropout(0.5) → Linear(2048, 512) → ReLU → Dropout(0.3) → Linear(512, 18)`。
+   - **阶段 A**：冻结主干，训练 `layer4 + fc`（`lr=1e-3`）；**阶段 B**：解冻 `layer3 + layer4 + fc` 低学习率微调（`lr=1e-4`），Cosine 退火 + `patience=3` 早停。
+   - 针对类别样本不均衡（如灵芝 1,000+ 张 vs 部分类 200+ 张）使用类别权重交叉熵 `w_c = N / (K·n_c)`。
+3. **测试集纪律与标签防错位**
+   - 训练与选模只看验证集（训练阶段测试集评估次数为 **0**），选出最佳 checkpoint 并跑完完整性检查后才对测试集评估一次。
+   - 验证/测试端与推理端使用完全一致的确定性预处理（`Resize → CenterCrop(224) → ToTensor → Normalize`），训练端随机增强严格隔离。
+   - 加载权重时执行**三方一致性校验**（`models_config.yaml` 类别顺序、checkpoint 内嵌 `class_mapping`、外部 `class_mapping.json`），任一不一致拒绝加载，防止标签错位静默出错。
+4. **可部署的双形态交付**
+   - 桌面端：拖拽上传、Top-K 概率展示、SQLite 历史记录与按类别/关键词查询。
+   - 服务端：FastAPI 提供 `POST /api/v1/predict`、健康检查 `/health`、自动 Swagger 文档 `/docs` 和内置网页体验页 `/`，并附 CPU 推理 `Dockerfile`。
 
 ---
 
 ## 快速开始
 
-### 环境
+### 环境准备
 
-- Python 3.14（Anaconda）
-- PyTorch 2.14.0+cu126（CUDA 版，本机手工解压安装，见 `AGENTS.md`）
-- RTX 4060 Laptop GPU（可选，CPU 也能推理）
+- Python 3.10+（本仓库在 Python 3.14 + PyTorch 2.14 环境实测通过）
+- 安装依赖（推理只需 CPU；训练建议使用支持 CUDA 的 GPU）：
 
-> ⚠️ 请勿直接执行 `pip install -r requirements.txt` 覆盖现有 CUDA 环境。
-> `requirements.txt` 仅作为依赖清单参考；重建环境见 `AGENTS.md` 第 8 节。
+```bash
+pip install -r requirements.txt
+# 如果需要 GPU 版 PyTorch，请先按 https://pytorch.org/get-started/locally/ 安装对应 CUDA 版的 torch/torchvision
+```
 
-### 启动（二选一）
+### 方式 A：下载现成权重直接推理
 
-1. **双击** `启动中药材识别系统.bat`
-2. **PyCharm**：打开项目根目录，以项目根为工作目录直接运行 `main.py`
+正式权重 `best_model.pth`（约 283MB）不放进 git 仓库，通过 **GitHub Releases** 分发。在仓库根目录运行：
 
-### 使用
+```bash
+python scripts/download_weights.py
+```
 
-- **选择图片**：点击「选择图片」按钮，或**直接把图片拖入窗口**
-- 支持格式：JPG / PNG / BMP / TIFF
-- 点击「开始预测」→ 右侧显示类别、置信度与 Top-3 概率
-- 「历史查询」面板支持按类别/关键词检索与详情回看
+该脚本会下载 `best_model.pth` 与 `class_mapping.json` 到 `artifacts/full_training/` 并核对 SHA-256。下载完成后任选一种方式启动：
+
+- **启动 Web 服务 / 浏览器体验页**（推荐）：
+  ```bash
+  python serve.py
+  ```
+  浏览器打开 `http://localhost:8000` 上传图片体验；接口文档见 `http://localhost:8000/docs`。
+
+- **启动桌面 GUI**：双击 `启动中药材识别系统.bat`，或运行：
+  ```bash
+  python main.py
+  ```
+
+#### 调用 HTTP 接口示例
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/predict?top_k=3" -F "file=@sample.jpg"
+```
+
+返回示例：
+
+```json
+{
+  "predicted_class": "金银花",
+  "confidence": 0.8829,
+  "top_k": [
+    {"class_name": "金银花", "probability": 0.8829},
+    {"class_name": "艾叶", "probability": 0.1016},
+    {"class_name": "槐花", "probability": 0.0048}
+  ],
+  "inference_ms": 64.29,
+  "model_version": "ep16_acc95.0820"
+}
+```
+
+### 方式 B：Docker 运行推理服务
+
+在有 Docker 的环境下（权重先通过方式 A 或方式 C 放到 `artifacts/full_training/`）：
+
+```bash
+docker build -t herb-resnet50 .
+docker run --rm -p 8000:8000 \
+  -v "$(pwd)/artifacts/full_training:/app/artifacts/full_training:ro" \
+  herb-resnet50
+```
+
+### 方式 C：从原始数据集重新训练
+
+原始数据集需整理为「根目录下 18 个中文类别子文件夹」的结构（本仓库不随代码分发原始图片数据集）。在仓库根目录执行：
+
+```bash
+# 1) 数据治理与固定划分（只读原图，约 1~2 分钟生成清单与审计报告）
+python scripts/prepare_dataset.py \
+  --data-dir "/path/to/你的数据集根目录" \
+  --output-dir "artifacts/data_audit" \
+  --seed 42 --train-ratio 0.72 --val-ratio 0.08 --test-ratio 0.20
+
+# 2)（可选）单轮冒烟测试，验证训练/保存/重载链路（--skip-test 保证测试集不被提前触碰）
+python scripts/smoke_test_manifest.py --device cuda --skip-test --output-dir artifacts/smoke_test_gpu
+
+# 3) 正式两阶段训练 + 完整性检查 + 唯一一次测试集评估（自动保存最佳权重与指标图表）
+python scripts/train_full_manifest.py --data-root "/path/to/你的数据集根目录"
+
+# 4) 重新生成 MODEL_CARD.md
+python scripts/build_model_card.py
+```
+
+如果已有划分清单但换了一台电脑（数据路径变了），加 `--data-root` 覆盖即可，无需重新划分。
+
+### 运行单元测试
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ---
 
-## 五项任务 ↔ 代码位置
+## 评估图表
 
-| 老师要求 | 实现位置 |
-|---------|---------|
-| ① 数据治理（尺寸标准化、数据增强） | `scripts/prepare_dataset.py`、`scripts/near_duplicate.py`、`artifacts/data_audit/` |
-| ② 构建深度学习分类模型 | `src/models/resnet50/model.py`（ResNet50 + 迁移学习） |
-| ③ 训练、调优、评估 + 混淆矩阵 | `scripts/train_full_manifest.py`、`scripts/evaluate_full_model.py`、`scripts/compare_models.py` |
-| ④ 可视化系统（上传/实时预测/结果查询） | `main.py` + `src/gui/` |
-| ⑤ 完整分析报告 | `artifacts/course_design/课程设计总结报告_中药材图像分类.docx` |
+| 训练 / 验证曲线（虚线为阶段 A → B 分界） | 混淆矩阵 |
+|---|---|
+| ![训练曲线](docs/images/train_curves.png) | ![混淆矩阵](docs/images/confusion_matrix.png) |
 
----
+**主要易混淆对**（基于真实测试集混淆矩阵）：
 
-## 数据与模型
-
-- 原始数据集：`D:\desktop\Chinese Medicine\数据集\` 下 18 个中文类别文件夹（5,366 张，316 MB）
-  - 数据集不随本仓库提供，请自行准备并放在项目同级 `数据集/` 目录，18 类各一个子文件夹
-- 划分清单：`artifacts/data_audit/split_manifest.json`
-- 划分指纹：`ff242b803bf6bf3b1f602943137bac095d1661413aff8595deec5fb6e952a682`
-- 正式权重：`artifacts/full_training/best_model.pth`（283 MB）
-  - SHA-256：`d5ff0c5c58e7737acac2d5d9801dcb12ad2778b8734b54dce717132b48de8fa2`
-- 类别映射：`artifacts/full_training/class_mapping.json`（18 类中文，顺序与配置/权重三方一致）
-- 预测历史：`artifacts/gui_runtime/history.db`（SQLite）
-
-### 18 类
-
-九层塔、人参、冬虫夏草、干枸杞、当归、无花果、柿蒂、槐花、灵芝、罗汉果、艾叶、芦荟、苍耳子、车前草、金钱草、金银花、陈皮、黄芪
+| 真实类别 → 误判类别 | 数量 | 可能原因 |
+|---|---:|---|
+| 灵芝 → 当归 | 7 | 切片纹理与棕褐色泽相近 |
+| 人参 → 黄芪 | 6 | 根类饮片形态、颜色接近（人参类召回率受小样本量影响较明显） |
+| 黄芪 → 当归 | 5 | 同为黄色系根类切片，纹理特征重叠 |
+| 车前草 → 九层塔 | 4 | 叶片形态与边缘特征相似 |
 
 ---
 
-## 关键设计
+## 项目结构
 
-- **确定性预处理**：推理与验证一致（Resize 256 → CenterCrop 224 → Normalize），不随长宽比拉伸
-- **三重一致性校验**：类别映射在 `models_config.yaml`、权重内嵌 `class_mapping`、`class_mapping.json` 三处比对，不一致拒绝加载，防止标签错位
-- **固定数据划分**：以近似重复簇为最小单位（同簇同集合），划分指纹全程可审计，杜绝数据泄漏
-- **测试集纪律**：1,066 张测试集只用于最终评估一次，不参与调参/选模
+```text
+.
+├── main.py                     # PySide6 桌面版入口（自动切换工作目录到项目根）
+├── serve.py                    # FastAPI 推理服务（内置网页上传页 + REST API）
+├── config/
+│   ├── models_config.yaml      # 模型与 18 类标签顺序（权威来源）
+│   └── app_config.yaml         # GUI 与日志配置
+├── src/
+│   ├── core/                   # base_model / model_factory / predictor / history_store
+│   ├── data/
+│   │   └── manifest_dataset.py # 基于清单的 Dataset/DataModule、增强与完整性校验
+│   ├── models/resnet50/        # ResNet50 模型、加载三重校验与训练器
+│   ├── gui/                    # PySide6 主窗口与历史查询面板
+│   └── utils/                  # 配置加载与日志工具
+├── scripts/
+│   ├── prepare_dataset.py      # 数据治理（SHA-256/dHash 去重）与确定性清单划分
+│   ├── near_duplicate.py       # dHash 感知哈希聚类
+│   ├── train_full_manifest.py  # 两阶段正式训练 + 测试前检查 + 单次测试评估
+│   ├── evaluate_full_model.py  # 从 checkpoint 恢复独立复评
+│   ├── smoke_test_manifest.py  # 冒烟测试
+│   ├── compare_models.py       # 模型对比实验脚本
+│   ├── download_weights.py     # 从 GitHub Releases 下载权重并校验 SHA-256
+│   └── build_model_card.py     # 由真实产物生成 MODEL_CARD.md
+├── tests/                      # 数据管线单元测试
+├── docs/                       # 受 git 跟踪的图表、审计报告与评估 JSON
+├── MODEL_CARD.md               # 自动生成的模型说明卡
+├── Dockerfile                  # CPU 推理服务镜像
+└── 启动中药材识别系统.bat       # Windows 一键启动桌面 GUI
+```
 
 ---
 
-## 技术栈
+## 使用边界声明
 
-PyTorch · torchvision · PySide6 · SQLite · scikit-learn · Matplotlib / Seaborn
-
-## License
-
-MIT License（基于 `xumou-li/Chinese_herbal_medicine_identification` 二次开发）
+本项目仅用于**计算机视觉学习与技术演示**，识别结果**不构成任何医疗诊断、中药材真伪鉴定或用药建议**。模型为闭集 18 类分类器，对未训练过的药材品种或无关物体输入也会输出最高置信度的类别。

@@ -1,0 +1,228 @@
+{
+  "generated_at": "2026-12-25 16:56:29",
+  "evaluated_once": true,
+  "test_evaluations_in_stage": 1,
+  "checkpoint_path": "D:\\desktop\\aboutproject\\项目完善\\chinese-medicine-identification\\artifacts\\full_training\\best_model.pth",
+  "checkpoint_sha256": "4e66042a0ebd688b4eec1454861cb75b5fbfdd40db5f0ce313750f3bc9e757e4",
+  "manifest_fingerprint": "ff242b803bf6bf3b1f602943137bac095d1661413aff8595deec5fb6e952a682",
+  "manifest_counts": {
+    "train": 3820,
+    "val": 427,
+    "test": 1066
+  },
+  "test_samples": 1066,
+  "device": "cuda",
+  "overall": {
+    "accuracy": 0.944653,
+    "macro_precision": 0.942708,
+    "macro_recall": 0.943906,
+    "macro_f1": 0.941381,
+    "weighted_f1": 0.944893,
+    "test_loss_unweighted_ce": 0.246859
+  },
+  "per_class": [
+    {
+      "class": "九层塔",
+      "support": 50,
+      "correct": 49,
+      "accuracy": 0.98
+    },
+    {
+      "class": "人参",
+      "support": 47,
+      "correct": 33,
+      "accuracy": 0.7021
+    },
+    {
+      "class": "冬虫夏草",
+      "support": 50,
+      "correct": 48,
+      "accuracy": 0.96
+    },
+    {
+      "class": "干枸杞",
+      "support": 50,
+      "correct": 50,
+      "accuracy": 1.0
+    },
+    {
+      "class": "当归",
+      "support": 50,
+      "correct": 45,
+      "accuracy": 0.9
+    },
+    {
+      "class": "无花果",
+      "support": 50,
+      "correct": 47,
+      "accuracy": 0.94
+    },
+    {
+      "class": "柿蒂",
+      "support": 49,
+      "correct": 48,
+      "accuracy": 0.9796
+    },
+    {
+      "class": "槐花",
+      "support": 50,
+      "correct": 48,
+      "accuracy": 0.96
+    },
+    {
+      "class": "灵芝",
+      "support": 195,
+      "correct": 186,
+      "accuracy": 0.9538
+    },
+    {
+      "class": "罗汉果",
+      "support": 50,
+      "correct": 46,
+      "accuracy": 0.92
+    },
+    {
+      "class": "艾叶",
+      "support": 50,
+      "correct": 49,
+      "accuracy": 0.98
+    },
+    {
+      "class": "芦荟",
+      "support": 50,
+      "correct": 50,
+      "accuracy": 1.0
+    },
+    {
+      "class": "苍耳子",
+      "support": 49,
+      "correct": 49,
+      "accuracy": 1.0
+    },
+    {
+      "class": "车前草",
+      "support": 50,
+      "correct": 45,
+      "accuracy": 0.9
+    },
+    {
+      "class": "金钱草",
+      "support": 50,
+      "correct": 49,
+      "accuracy": 0.98
+    },
+    {
+      "class": "金银花",
+      "support": 50,
+      "correct": 50,
+      "accuracy": 1.0
+    },
+    {
+      "class": "陈皮",
+      "support": 50,
+      "correct": 47,
+      "accuracy": 0.94
+    },
+    {
+      "class": "黄芪",
+      "support": 76,
+      "correct": 68,
+      "accuracy": 0.8947
+    }
+  ],
+  "top_confusions": [
+    {
+      "true_class": "灵芝",
+      "pred_class": "当归",
+      "count": 7,
+      "rate_of_true": 0.0359
+    },
+    {
+      "true_class": "人参",
+      "pred_class": "黄芪",
+      "count": 6,
+      "rate_of_true": 0.1277
+    },
+    {
+      "true_class": "黄芪",
+      "pred_class": "当归",
+      "count": 5,
+      "rate_of_true": 0.0658
+    },
+    {
+      "true_class": "人参",
+      "pred_class": "当归",
+      "count": 4,
+      "rate_of_true": 0.0851
+    },
+    {
+      "true_class": "车前草",
+      "pred_class": "九层塔",
+      "count": 4,
+      "rate_of_true": 0.08
+    },
+    {
+      "true_class": "当归",
+      "pred_class": "黄芪",
+      "count": 3,
+      "rate_of_true": 0.06
+    },
+    {
+      "true_class": "当归",
+      "pred_class": "罗汉果",
+      "count": 2,
+      "rate_of_true": 0.04
+    },
+    {
+      "true_class": "罗汉果",
+      "pred_class": "金钱草",
+      "count": 2,
+      "rate_of_true": 0.04
+    },
+    {
+      "true_class": "罗汉果",
+      "pred_class": "陈皮",
+      "count": 2,
+      "rate_of_true": 0.04
+    },
+    {
+      "true_class": "九层塔",
+      "pred_class": "艾叶",
+      "count": 1,
+      "rate_of_true": 0.02
+    },
+    {
+      "true_class": "人参",
+      "pred_class": "九层塔",
+      "count": 1,
+      "rate_of_true": 0.0213
+    },
+    {
+      "true_class": "人参",
+      "pred_class": "冬虫夏草",
+      "count": 1,
+      "rate_of_true": 0.0213
+    },
+    {
+      "true_class": "人参",
+      "pred_class": "槐花",
+      "count": 1,
+      "rate_of_true": 0.0213
+    },
+    {
+      "true_class": "人参",
+      "pred_class": "陈皮",
+      "count": 1,
+      "rate_of_true": 0.0213
+    },
+    {
+      "true_class": "冬虫夏草",
+      "pred_class": "当归",
+      "count": 1,
+      "rate_of_true": 0.02
+    }
+  ],
+  "evaluation_seconds": 7.02,
+  "best_val_acc_during_training": 95.082,
+  "best_epoch": 17
+}

@@ -284,7 +284,8 @@ class ResNet50Model(ClassificationModel):
                 'trainable_parameters': trainable_params,
                 'model_size_mb': total_params * 4 / (1024 * 1024)  # 假设float32
             })
-        
+        return info
+
     def _create_model_for_training(self, num_classes: int, pretrained: bool = True, freeze_backbone: bool = True):
         """
         为训练创建模型（与推理时的模型创建分离）

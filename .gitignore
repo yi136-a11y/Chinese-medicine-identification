@@ -33,10 +33,10 @@ logs/
 *.pt
 *.pth
 
-# 数据与产物（本地保留，不入库）
-artifacts/
-datasets/
-data/
+# 数据与训练产物（只忽略根目录下的数据集/产物目录，勿误伤 src/data/ 源码！）
+/artifacts/
+/datasets/
+/data/
 
 # 开发过程临时脚本（scripts/_* 为报告/PPT 制作时的探针与校验脚本，不入库）
 scripts/_*/

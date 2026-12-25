@@ -164,7 +164,7 @@ def main():
     ck("类别映射唯一无重复",
        len(dm.class_to_idx) == 18 and len(set(dm.class_to_idx.values())) == 18,
        f"{len(dm.class_to_idx)} 类，索引 0..17")
-    ck("类别索引顺序与阶段三/四一致",
+    ck("类别索引顺序与权威配置一致",
        [dm.idx_to_class[i] for i in range(18)] ==
        ["九层塔", "人参", "冬虫夏草", "干枸杞", "当归", "无花果", "柿蒂", "槐花",
         "灵芝", "罗汉果", "艾叶", "芦荟", "苍耳子", "车前草", "金钱草", "金银花",

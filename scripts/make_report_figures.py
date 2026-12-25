@@ -1,14 +1,14 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-生成课程设计总结报告配图（阶段七 C）
+生成项目数据分析与模型评估配图
 
 用途
 ----
 从**已有的产物 CSV/JSON** 重绘 4 张报告配图，不重新训练、不修改原始数据集、
 不触碰 artifacts/full_training 等正式成果。
 
-生成内容（输出到 artifacts/course_design/report_figures/）
+生成内容（输出到 artifacts/report_figures/report_figures/）
 ----
   fig_A_class_distribution.png   18 类样本量柱状图（原始 vs 去重后 + 划分堆叠）
   fig_B_image_size_distribution.png  图片尺寸分布（宽高散点 + 最小边直方图）
@@ -64,7 +64,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_AUDIT = PROJECT_ROOT / "artifacts" / "data_audit"
 FULL_TRAINING = PROJECT_ROOT / "artifacts" / "full_training"
 MODEL_COMPARISON = PROJECT_ROOT / "artifacts" / "model_comparison"
-OUT_DIR = PROJECT_ROOT / "artifacts" / "course_design" / "report_figures"
+OUT_DIR = PROJECT_ROOT / "artifacts" / "report_figures"
 
 # 中文字体：优先黑体，保证中文标签不出方框
 _CN_CANDIDATES = ["SimHei", "Microsoft YaHei", "SimSun", "DengXian", "KaiTi"]
@@ -653,7 +653,7 @@ def fig_f_business_flow() -> Path:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="生成课程设计总结报告配图")
+    parser = argparse.ArgumentParser(description="生成项目数据分析与模型评估配图")
     parser.add_argument(
         "--only",
         nargs="+",
@@ -692,7 +692,7 @@ def main() -> int:
     manifest = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "script": "scripts/make_report_figures.py",
-        "purpose": "课程设计总结报告配图（阶段七 C）",
+        "purpose": "项目数据分析与模型评估配图",
         "note": "全部由已有 CSV/JSON 重绘；未重新训练、未修改原始数据集、未触碰正式成果",
         "font": font,
         "figures": [

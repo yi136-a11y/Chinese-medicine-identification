@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-25 16:56:29",
+  "total_epochs_run": 20,
+  "best_val_acc": 95.082,
+  "best_val_loss": 0.255146,
+  "best_epoch": 17,
+  "best_stage": "阶段B：解冻 layer3+layer4，低学习率微调",
+  "training_seconds": 718.93,
+  "training_minutes": 11.98,
+  "gpu_peak_mb": 1035.2,
+  "batch_size": 32,
+  "class_weights_enabled": true,
+  "test": {
+    "accuracy": 0.944653,
+    "macro_f1": 0.941381,
+    "weighted_f1": 0.944893
+  },
+  "pre_test_checks_passed": true,
+  "total_runtime_seconds": 730.0
+}

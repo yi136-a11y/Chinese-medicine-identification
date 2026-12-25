@@ -1,4 +1,4 @@
-﻿# 模型配置文件
+# 模型配置文件
 #
 # 本阶段只启用正式的 ResNet50（18 类中药材）。
 # 其余模型（vgg16 / vgg19 / efficientnet_b3 / yolov11）权重文件不存在，
@@ -13,7 +13,7 @@
 models:
   resnet50:
     name: "ResNet50"
-    description: "ResNet50 · 18 类中药材 · 正式训练模型（测试集 Acc 94.84%）"
+    description: "ResNet50 · 18 类中药材 · 两阶段微调正式模型（实测指标见 MODEL_CARD.md）"
     model_file: "artifacts/full_training/best_model.pth"
     class_mapping_file: "artifacts/full_training/class_mapping.json"
     model_version_file: null

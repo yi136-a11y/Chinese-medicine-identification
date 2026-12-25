@@ -8,8 +8,11 @@ import sys
 import os
 import logging
 
-# 添加src目录到Python路径
-# sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+# 无论从哪里启动，都以项目根目录作为工作目录，确保 config/ 与 artifacts/ 相对路径正确
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+os.chdir(PROJECT_ROOT)
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
 from src.utils.logger import setup_logger
 from src.utils.config_loader import config_loader

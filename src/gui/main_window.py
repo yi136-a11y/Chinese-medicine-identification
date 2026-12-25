@@ -361,7 +361,7 @@ class MainWindow(QMainWindow):
         # 结果显示区域
         self._create_result_display(right_layout)
 
-        # 识别历史查询区域（老师要求的"结果查询"）
+        # 识别历史查询区域
         self.history_panel = HistoryPanel(self.history_store)
         self.history_panel.record_activated.connect(self.on_history_activated)
         right_layout.addWidget(self.history_panel)
@@ -493,7 +493,7 @@ class MainWindow(QMainWindow):
         if not os.path.isfile(path):
             QMessageBox.warning(self, "图片不存在",
                                 f"未找到正式训练产物：\n{path}\n\n"
-                                f"请确认第五阶段训练产物未被移动或删除。")
+                                f"请确认正式训练产物未被移动或删除。")
             return
 
         dlg = QDialog(self)
@@ -502,7 +502,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(dlg)
 
         info = QLabel(
-            "以下为第五阶段在固定测试集（1,066 张）上的正式评估结果，"
+            "以下为模型在固定测试集（1,066 张）上的正式评估结果，"
             "非当前演示图片的预测结果。"
         )
         info.setStyleSheet("color: #7f8c8d; font-size: 12px;")
@@ -1032,7 +1032,7 @@ def main():
     # 设置应用程序信息
     app.setApplicationName("18 类中药材识别系统")
     app.setApplicationVersion("3.0.0")
-    app.setOrganizationName("AI Assistant")
+    app.setOrganizationName("yi136-a11y")
     
     # 创建主窗口
     try:

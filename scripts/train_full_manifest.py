@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""第五阶段：18 类中药材 ResNet50 全量正式训练与测试评估。
+"""18 类中药材 ResNet50 全量正式训练与测试评估。
 
 设计
 ----
 - 数据：只读 artifacts/data_audit/split_manifest.json，绝不重新划分；
   train 3,820 / val 427 / test 1,066，种子 42。
-- 初始化：ImageNet IMAGENET1K_V1 官方权重（不从阶段四小样本权重续训）。
+- 初始化：ImageNet IMAGENET1K_V1 官方权重（不从中间小样本验证权重续训）。
 - 策略：两阶段迁移学习
     阶段 A：冻结主干，训练 layer4 + 分类头，lr=1e-3
     阶段 B：解冻 layer3 + layer4，低学习率 lr=1e-4 微调
@@ -122,7 +122,9 @@ def evaluate_split(model, loader, device, plain_criterion):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="ResNet50 全量正式训练（manifest 驱动）")
     ap.add_argument("--manifest", default="artifacts/data_audit/split_manifest.json")
-    ap.add_argument("--mapping", default="artifacts/smoke_test_gpu/class_mapping.json")
+    ap.add_argument("--data-root", default=None,
+                    help="可选：覆盖 manifest 中记录的数据集根目录（换机器重跑时使用）")
+    ap.add_argument("--mapping", default="artifacts/full_training/class_mapping.json")
     ap.add_argument("--output-dir", default="artifacts/full_training")
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--stage-a-epochs", type=int, default=8)
@@ -156,7 +158,7 @@ def main(argv=None):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     log("=" * 78)
-    log("第五阶段：ResNet50 全量正式训练（18 类中药材）")
+    log("ResNet50 全量正式训练（18 类中药材）")
     log("=" * 78)
     log(f"Python   : {platform.python_version()} ({platform.architecture()[0]})")
     log(f"torch    : {torch.__version__} | torchvision: {_tv_version()}")
@@ -176,7 +178,10 @@ def main(argv=None):
 
     dm = ManifestDataModule(manifest_path, batch_size=args.batch_size,
                             num_workers=args.num_workers, input_size=224,
-                            mapping_path=mapping_path, validate_on_init=True)
+                            mapping_path=mapping_path if os.path.isfile(mapping_path) else None,
+                            data_root=args.data_root,
+                            validate_on_init=True)
+    dm.save_mapping(mapping_path)
     integrity = dm.verify_integrity()
     counts = dm.split_counts()
 
@@ -396,7 +401,11 @@ def main(argv=None):
         w.writerows(history)
 
     import shutil
-    shutil.copy2(mapping_path, os.path.join(out_dir, "class_mapping.json"))
+    dest_mapping = os.path.join(out_dir, "class_mapping.json")
+    if os.path.abspath(mapping_path) != os.path.abspath(dest_mapping):
+        shutil.copy2(mapping_path, dest_mapping)
+    else:
+        dm.save_mapping(dest_mapping)
 
     model_sha = sha256_of(best_path)
     with open(os.path.join(out_dir, "model_sha256.txt"), "w", encoding="utf-8") as f:

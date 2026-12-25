@@ -2,7 +2,7 @@
 app:
   name: "18 类中药材识别系统"
   version: "3.0.0"
-  author: "AI Assistant"
+  author: "yi136-a11y"
   
 gui:
   window:

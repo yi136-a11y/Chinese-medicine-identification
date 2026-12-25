@@ -1,0 +1,11 @@
+.git/
+.gitignore
+artifacts/
+datasets/
+data/
+logs/
+tests/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
