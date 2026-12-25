@@ -77,7 +77,7 @@ pip install -r requirements.txt
 python scripts/download_weights.py
 ```
 
-该脚本会下载 `best_model.pth` 与 `class_mapping.json` 到 `artifacts/full_training/` 并核对 SHA-256。下载完成后任选一种方式启动：
+该脚本会下载 Release 中的 `best_model.zip`，自动解压出 `best_model.pth` 与类别映射到 `artifacts/full_training/` 并核对 SHA-256。下载完成后任选一种方式启动：
 
 - **启动 Web 服务 / 浏览器体验页**（推荐）：
   ```bash

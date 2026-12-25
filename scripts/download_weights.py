@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-从 GitHub Releases 下载正式训练权重与类别映射，并校验 SHA-256。
+从 GitHub Releases 下载正式训练权重（zip 压缩包）与类别映射，解压并校验 SHA-256。
 
 用法：
     python scripts/download_weights.py
@@ -13,7 +13,9 @@ import argparse
 import hashlib
 import os
 import shutil
+import urllib.error
 import urllib.request
+import zipfile
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_BASE_URL = (
@@ -32,39 +34,50 @@ def sha256_of(path: str) -> str:
 
 def _download(url: str, dest: str) -> None:
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    print(f"下载 {url}\n  -> {dest}")
+    print(f"下载 {url}\n  -> {dest}", flush=True)
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    # 若系统配置了 HTTP(S)_PROXY，urllib 会自动使用
-    with urllib.request.urlopen(req, timeout=120) as resp, open(dest, "wb") as out:
+    # 若环境变量中配置了 HTTP(S)_PROXY，urllib 会自动使用
+    with urllib.request.urlopen(req, timeout=300) as resp, open(dest, "wb") as out:
         shutil.copyfileobj(resp, out, length=1 << 20)
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="下载正式模型权重")
+    ap = argparse.ArgumentParser(description="下载并解压正式模型权重")
     ap.add_argument("--base-url", default=DEFAULT_BASE_URL)
     args = ap.parse_args()
 
     out_dir = os.path.join(PROJECT_ROOT, "artifacts", "full_training")
-    pth = os.path.join(out_dir, "best_model.pth")
+    os.makedirs(out_dir, exist_ok=True)
+    zip_path = os.path.join(out_dir, "best_model.zip")
+    pth_path = os.path.join(out_dir, "best_model.pth")
     mapping = os.path.join(out_dir, "class_mapping.json")
+    sha_file = os.path.join(out_dir, "model_sha256.txt")
 
     base = args.base_url.rstrip("/")
     _download(f"{base}/class_mapping.json", mapping)
-    _download(f"{base}/best_model.pth", pth)
+    _download(f"{base}/model_sha256.txt", sha_file)
+    _download(f"{base}/best_model.zip", zip_path)
 
-    local_sha = sha256_of(pth)
-    print(f"best_model.pth SHA-256: {local_sha}")
-    # 如果 Release 同时提供 model_sha256.txt，自动比对
-    sha_file = os.path.join(out_dir, "model_sha256.txt")
+    with open(sha_file, "r", encoding="utf-8") as f:
+        expected = f.read().strip().split()[0].lower()
+
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        if "best_model.pth" not in zf.namelist():
+            raise SystemExit("[FATAL] best_model.zip 内未找到 best_model.pth")
+        zf.extract("best_model.pth", path=out_dir)
+
+    local_sha = sha256_of(pth_path).lower()
+    if local_sha != expected:
+        raise SystemExit(f"[FATAL] 权重 SHA-256 不匹配：期望 {expected}，实际 {local_sha}")
+
+    # 解压并校验通过后删除压缩包，节省 270MB 磁盘空间
     try:
-        _download(f"{base}/model_sha256.txt", sha_file)
-        with open(sha_file, "r", encoding="utf-8") as f:
-            expected = f.read().strip().split()[0].lower()
-        if expected and expected != local_sha.lower():
-            raise SystemExit(f"[FATAL] 权重 SHA-256 不匹配：期望 {expected}，实际 {local_sha}")
-        print("SHA-256 校验通过")
-    except urllib.error.URLError:
-        print("（未找到远端 model_sha256.txt，跳过远端哈希比对）")
+        os.remove(zip_path)
+    except OSError:
+        pass
+
+    print(f"[OK] 权重已就绪: {pth_path}")
+    print(f"[OK] SHA-256 校验通过: {local_sha}")
     return 0
 
 
