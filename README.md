@@ -71,7 +71,7 @@ pip install -r requirements.txt
 
 ### 方式 A：下载现成权重直接推理
 
-模型权重通过 **GitHub Releases**（tag `v1.0.0`）分发，不放进 git 仓库。Release 中提供的是**精简推理包**（已去除推理用不到的优化器状态，模型权重参数与训练最佳 checkpoint 逐元素完全相同），并拆分为 5 个不超过 20MB 的独立 zip 分片包（`best_model_part1.zip` ~ `best_model_part5.zip`）以避开上传大小限制。
+模型权重通过 **[GitHub Releases（v1.0.0）](https://github.com/yi136-a11y/Chinese-medicine-identification/releases/tag/v1.0.0)** 分发，不放进 git 仓库。Release 中提供的是**精简推理包**（已去除推理用不到的优化器状态，模型权重参数与训练最佳 checkpoint 逐元素完全相同），并拆分为 5 个不超过 20MB 的独立 zip 分片包（`best_model_part1.zip` ~ `best_model_part5.zip`）以避开上传大小限制。
 
 在仓库根目录运行下载脚本即可自动完成「下载 5 个 zip 分片 → 哈希校验 → 合并解压 → 最终权重 SHA-256 校验」：
 
